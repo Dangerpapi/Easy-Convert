@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Convert</title>
+
+  <meta name="description" content="Easy Convert - convert documents, images, audio and video files directly in your browser." />
+  <meta name="theme-color" content="#1167e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Easy Convert" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.7.2/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+  <style>
+    :root{
+      --bg:#f7fbff;--panel:#ffffff;--panel-2:#f2f7ff;--text:#0d1528;--muted:#65738b;--line:#dbe6f5;
+      --primary:#1167e8;--primary-2:#0b55c8;--shadow:0 18px 45px rgba(20,76,160,.12);
+      --danger:#ff4d4d;--good:#18b65a;--card:#ffffff;--drop:#f9fcff;
+    }
+    body.dark{
+      --bg:#07111f;--panel:#0e1a2d;--panel-2:#13233a;--text:#edf4ff;--muted:#9fb0c8;--line:#243954;
+      --primary:#4f91ff;--primary-2:#2f78f5;--shadow:0 18px 45px rgba(0,0,0,.35);--card:#101f35;--drop:#0a1728;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top right,rgba(17,103,232,.12),transparent 35%),var(--bg);color:var(--text);transition:.25s}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}.sidebar{background:linear-gradient(180deg,var(--panel),var(--panel-2));border-right:1px solid var(--line);padding:22px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:14px;margin-bottom:34px}.logo{width:58px;height:58px;background:#fff;border:3px solid var(--primary);border-radius:9px;display:grid;place-items:center;color:var(--primary);font-weight:900;font-size:26px;box-shadow:var(--shadow)}body.dark .logo{background:#0b1424}.brand h1{font-size:29px;margin:0;color:var(--primary)}.nav button,.file-card button{width:100%;border:0;background:transparent;color:var(--text);display:flex;align-items:center;gap:13px;padding:15px 14px;border-radius:12px;font-size:16px;cursor:pointer;text-align:left}.nav button.active,.nav button:hover{background:rgba(17,103,232,.12);color:var(--primary)}.file-card{margin-top:auto;position:absolute;bottom:24px;left:22px;right:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.file-card h3{margin:0 0 8px}.file-card p{margin:0 0 16px;color:var(--muted);line-height:1.45}.file-card button{background:var(--primary);color:#fff;justify-content:center}.main{padding:26px 34px 60px}.topbar{display:flex;justify-content:flex-end;gap:12px;margin-bottom:32px}.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:12px 16px;box-shadow:var(--shadow);cursor:pointer;font-weight:700}.hero{text-align:center;margin-bottom:28px}.hero h2{font-size:42px;margin:0 0 10px}.hero h2 span{color:var(--primary)}.hero p{margin:0 auto;color:var(--muted);font-size:18px;max-width:680px;line-height:1.5}.drop{margin:28px auto 28px;max-width:920px;border:2px dashed var(--primary);background:var(--drop);border-radius:20px;padding:38px;text-align:center;box-shadow:var(--shadow)}.drop.drag{background:rgba(17,103,232,.12)}.upload-icon{font-size:48px}.drop h3{margin:8px 0 5px}.drop p{color:var(--muted);margin:0 0 18px}.primary{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:14px 24px;font-weight:800;cursor:pointer}.primary:hover{background:var(--primary-2)}.section{max-width:1100px;margin:0 auto 28px}.section-title{display:flex;align-items:center;gap:10px;margin:22px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.convert-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);cursor:pointer;transition:.2s;text-align:center}.convert-card:hover{transform:translateY(-3px);border-color:var(--primary)}.file-icons{font-size:30px;margin-bottom:8px}.convert-card h3{margin:7px 0 5px}.convert-card p{margin:0;color:var(--muted)}.panel{max-width:920px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.panel-row{display:grid;grid-template-columns:1fr 220px 180px;gap:12px;align-items:end}.field label{display:block;font-weight:800;margin-bottom:7px}.field select,.field input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}.status{margin-top:16px;color:var(--muted);line-height:1.5}.progress-wrap{display:none;margin-top:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px}.progress-top{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin-bottom:9px}.progress-track{height:12px;background:rgba(101,115,139,.22);border-radius:999px;overflow:hidden}.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--primary-2));border-radius:999px;transition:width .25s ease}.progress-hint{margin-top:8px;color:var(--muted);font-size:13px}.result{display:none;margin-top:15px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2)}.result a{color:var(--primary);font-weight:900}.recent{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.recent-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}.recent-item strong{display:block}.recent-item span{color:var(--muted);font-size:14px}.note{font-size:14px;color:var(--muted);text-align:center;margin-top:18px}.hidden{display:none!important}.toast{position:fixed;right:20px;bottom:20px;background:var(--text);color:var(--bg);padding:14px 18px;border-radius:13px;box-shadow:var(--shadow);display:none;z-index:20}.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.mini-stat{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}.mini-stat b{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.mini-stat span{font-weight:900}.queue{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none}.queue-head{padding:12px 14px;background:var(--panel-2);font-weight:900}.queue-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);color:var(--muted)}
+    @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.file-card{position:relative;left:auto;right:auto;bottom:auto;margin-top:22px}.main{padding:22px 16px}.grid,.recent{grid-template-columns:1fr}.panel-row{grid-template-columns:1fr}.hero h2{font-size:32px}.brand h1{font-size:25px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">EC</div><h1>Easy Convert</h1></div>
+      <nav class="nav">
+        <button class="active" data-scroll="home">⌂ Home</button>
+        <button data-scroll="documents">▣ Document Converter</button>
+        <button data-scroll="images">▧ Image Converter</button>
+        <button data-scroll="music">♫ Music Converter</button>
+        <button data-scroll="videos">▻ Video Converter</button>
+        <button data-scroll="about">ⓘ About</button>
+      </nav>
+      <div class="file-card">
+        <h3>Access your files</h3><p>Browse documents, pictures, audio, and video files from your computer or phone. Files stay inside your browser.</p>
+        <button onclick="fileInput.click()">▣ From Device</button>
+      </div>
+    </aside>
+
+    <main class="main" id="home">
+      <div class="topbar">
+<button class="icon-btn" id="darkToggle">☾ Dark Mode</button>
+      </div>
+      <section class="hero">
+        <h2>Convert Anything. <span>Easily.</span></h2>
+        <p>Convert documents, images, music/audio, and video between popular formats quickly and securely. Choose a conversion, upload your file, and download the result.</p>
+      </section>
+
+      <section class="drop" id="dropZone">
+        <div class="upload-icon">☁</div><h3>Drag & drop your file here</h3><p>or click below to browse from your device</p>
+        <button class="primary" onclick="fileInput.click()">Choose File</button>
+        <input id="fileInput" type="file" hidden accept=".txt,.pdf,.docx,.png,.jpg,.jpeg,.webp,.bmp,.gif,.wav,.mp3,.ogg,.m4a,.aac,.flac,.mp4,.mov,.webm,.m4v,.avi,.mkv,image/*,audio/*,video/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" />
+      </section>
+
+      <section class="panel">
+        <div class="panel-row">
+          <div class="field"><label>Selected file</label><input id="fileName" readonly placeholder="No file selected yet" /></div>
+          <div class="field"><label>Convert to</label><select id="targetFormat"><option value="pdf">PDF</option><option value="txt">TXT</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="mp3">MP3</option><option value="wav">WAV</option><option value="webm">WebM Video</option><option value="gif">GIF</option></select></div>
+          <button class="primary" id="convertBtn">Convert</button>
+        </div>
+        <div class="status" id="status">Tip: Images convert locally. Audio and video use a compatible single-thread FFmpeg.wasm engine for real local conversion when possible. Video can export to MP3/WAV/WebM/GIF, and audio can convert to MP3/WAV/OGG or WebM video. DOCX/PDF conversion extracts readable text, not perfect layout.</div>
+        <div class="progress-wrap" id="progressWrap" aria-live="polite">
+          <div class="progress-top"><span id="progressLabel">Preparing...</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-hint" id="progressHint">Please keep this page open while the file is converting.</div>
+        </div>
+        <div class="result" id="resultBox"></div>
+        <div class="mini-stats" id="statsBox" style="display:none">
+          <div class="mini-stat"><b>Original size</b><span id="statOriginal">—</span></div>
+          <div class="mini-stat"><b>Output size</b><span id="statOutput">—</span></div>
+          <div class="mini-stat"><b>Time</b><span id="statTime">—</span></div>
+        </div>
+        <div class="queue" id="queueBox"><div class="queue-head">Conversion queue</div><div id="queueList"></div></div>
+      </section>
+
+      <section class="section category-section" id="documents" data-category="document">
+        <h2 class="section-title">▣ Document Converters</h2>
+        <div class="grid">
+          <div class="convert-card" data-target="pdf"><div class="file-icons">🟦 → 🟥</div><h3>Word to PDF</h3><p>.docx to .pdf</p></div>
+          <div class="convert-card" data-target="txt"><div class="file-icons">🟥 → ⬜</div><h3>PDF to TXT</h3><p>.pdf to .txt</p></div>
+          <div class="convert-card" data-target="txt"><div class="file-icons">🟦 → ⬜</div><h3>Word to TXT</h3><p>.docx to .txt</p></div>
+          <div class="convert-card" data-target="pdf"><div class="file-icons">⬜ → 🟥</div><h3>Text to PDF</h3><p>.txt to .pdf</p></div>
+          <div class="convert-card" data-target="txt"><div class="file-icons">🟥 → ⬜</div><h3>PDF Text Extract</h3><p>.pdf to plain text</p></div>
+          <div class="convert-card" data-target="pdf"><div class="file-icons">📝 → 🟥</div><h3>Readable PDF</h3><p>text-based PDF</p></div>
+        </div>
+      </section>
+
+      <section class="section category-section" id="images" data-category="image">
+        <h2 class="section-title">▧ Image Converters</h2>
+        <div class="grid">
+          <div class="convert-card" data-target="jpg"><div class="file-icons">🟩 → 🟧</div><h3>PNG to JPG</h3><p>.png to .jpg</p></div>
+          <div class="convert-card" data-target="png"><div class="file-icons">🟧 → 🟩</div><h3>JPG to PNG</h3><p>.jpg to .png</p></div>
+          <div class="convert-card" data-target="webp"><div class="file-icons">🟩 → 🟦</div><h3>PNG/JPG to WebP</h3><p>image to .webp</p></div>
+          <div class="convert-card" data-target="png"><div class="file-icons">🟦 → 🟩</div><h3>WebP to PNG</h3><p>.webp to .png</p></div>
+          <div class="convert-card" data-target="jpg"><div class="file-icons">🟦 → 🟧</div><h3>WebP to JPG</h3><p>.webp to .jpg</p></div>
+          <div class="convert-card" data-target="pdf"><div class="file-icons">🖼️ → 🟥</div><h3>Image to PDF</h3><p>picture to .pdf</p></div>
+        </div>
+      </section>
+
+
+
+      <section class="section category-section" id="music" data-category="music">
+        <h2 class="section-title">♫ Music Converters</h2>
+        <div class="grid">
+          <div class="convert-card" data-target="mp3"><div class="file-icons">🎵 → 🎧</div><h3>WAV to MP3</h3><p>.wav to .mp3</p></div>
+          <div class="convert-card" data-target="wav"><div class="file-icons">🎧 → 🎵</div><h3>MP3 to WAV</h3><p>.mp3 to .wav</p></div>
+          <div class="convert-card" data-target="wav"><div class="file-icons">🎼 → 🎵</div><h3>Audio to WAV</h3><p>browser-readable audio to .wav</p></div>
+          <div class="convert-card" data-target="mp3"><div class="file-icons">🎼 → 🎧</div><h3>Audio to MP3</h3><p>wav/mp3/m4a where supported</p></div>
+          <div class="convert-card" data-target="mp3"><div class="file-icons">📱 → 🎧</div><h3>Phone Audio to MP3</h3><p>select audio from mobile</p></div>
+          <div class="convert-card" data-target="wav"><div class="file-icons">🎙️ → 🎵</div><h3>Recording to WAV</h3><p>audio file to .wav</p></div>
+          <div class="convert-card" data-target="ogg"><div class="file-icons">🎼 → 🟣</div><h3>Audio to OGG</h3><p>audio file to .ogg</p></div>
+        </div>
+      </section>
+
+      <section class="section category-section" id="videos" data-category="video">
+        <h2 class="section-title">▻ Video Converters</h2>
+        <div class="grid">
+          <div class="convert-card" data-target="mp3"><div class="file-icons">🎬 → 🎧</div><h3>Video to MP3</h3><p>.mp4/.mov/.webm to .mp3</p></div>
+          <div class="convert-card" data-target="wav"><div class="file-icons">🎬 → 🎵</div><h3>Video to WAV</h3><p>extract audio to .wav</p></div>
+          <div class="convert-card" data-target="webm"><div class="file-icons">🎧 → 🎬</div><h3>Audio to Video</h3><p>.mp3/.wav to simple .webm video</p></div>
+          <div class="convert-card" data-target="mp3"><div class="file-icons">📱 → 🎧</div><h3>Phone Video to MP3</h3><p>select video from mobile</p></div>
+          <div class="convert-card" data-target="webm"><div class="file-icons">🎬 → 🌐</div><h3>Video to WebM</h3><p>browser-friendly video</p></div>
+          <div class="convert-card" data-target="gif"><div class="file-icons">🎬 → 🖼️</div><h3>Video to GIF</h3><p>short video to animated GIF</p></div>
+          <div class="convert-card" data-target="wav"><div class="file-icons">🎞️ → 🎵</div><h3>MOV to WAV</h3><p>.mov to audio</p></div>
+          <div class="convert-card" data-target="webm"><div class="file-icons">🎼 → 🎬</div><h3>MP3 to Video</h3><p>audio with Easy Convert cover</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="about"><p class="note">Privacy note: this demo converts files locally in your browser. For perfect Word, PowerPoint, Excel, scanned PDF, or professional studio-grade audio/video conversion, you would need a server backend with tools like LibreOffice/OCR/FFmpeg.</p></section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const fileInput = document.getElementById('fileInput');
+  const fileName = document.getElementById('fileName');
+  const targetFormat = document.getElementById('targetFormat');
+  const statusEl = document.getElementById('status');
+  const resultBox = document.getElementById('resultBox');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressFill = document.getElementById('progressFill');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressHint = document.getElementById('progressHint');
+  const convertBtn = document.getElementById('convertBtn');
+  let progressTimer = null;
+  let currentProgress = 0;
+  let selectedFile = null;
+  let activeCategory = null;
+
+  function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});} window.scrollToId = scrollToId;
+  document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.scroll==='home'){ activeCategory=null; showOnlyCategory(null); updateTargetOptions(null); }
+    scrollToId(b.dataset.scroll);
+  });
+  document.querySelectorAll('.convert-card').forEach(card=>card.onclick=()=>{
+    const section = card.closest('.category-section');
+    activeCategory = section ? section.dataset.category : null;
+    showOnlyCategory(activeCategory);
+    updateTargetOptions(activeCategory, card.dataset.target);
+    fileInput.click();
+  });
+
+  localStorage.removeItem('easyConvertRecent');
+  const savedTheme = localStorage.getItem('easyConvertTheme'); if(savedTheme==='dark') document.body.classList.add('dark'); updateDarkButton();
+  document.getElementById('darkToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('easyConvertTheme',document.body.classList.contains('dark')?'dark':'light');updateDarkButton();};
+  function updateDarkButton(){document.getElementById('darkToggle').textContent=document.body.classList.contains('dark')?'☀ Light Mode':'☾ Dark Mode';}
+
+  fileInput.onchange=e=>handleFile(e.target.files[0]);
+  function handleFile(file){
+    if(!file) return;
+    selectedFile=file;
+    fileName.value=file.name;
+    resultBox.style.display='none'; document.getElementById('statsBox').style.display='none'; document.getElementById('queueBox').style.display='none';
+    hideProgress();
+    activeCategory = getFileCategory(file);
+    showOnlyCategory(activeCategory);
+    updateTargetOptions(activeCategory);
+    suggestTarget(file);
+    const label = activeCategory ? activeCategory.charAt(0).toUpperCase()+activeCategory.slice(1) : 'File';
+    statusEl.textContent=`${label} selected: ${file.name} (${prettySize(file.size)}). Showing only matching conversion options.`;
+  }
+  function getFileCategory(file){
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(file.type.startsWith('image/') || ['png','jpg','jpeg','webp','bmp','gif'].includes(ext)) return 'image';
+    if(file.type.startsWith('audio/') || ['wav','mp3','ogg','m4a','aac','flac'].includes(ext)) return 'music';
+    if(file.type.startsWith('video/') || ['mp4','mov','webm','m4v','avi','mkv'].includes(ext)) return 'video';
+    if(['txt','pdf','docx'].includes(ext)) return 'document';
+    return null;
+  }
+  const optionsByCategory={
+    document:[['pdf','PDF'],['txt','TXT']],
+    image:[['jpg','JPG'],['png','PNG'],['webp','WebP'],['pdf','PDF']],
+    music:[['mp3','MP3'],['wav','WAV'],['webm','WebM Video']],
+    video:[['mp3','MP3'],['wav','WAV'],['webm','WebM Video']]
+  };
+  function updateTargetOptions(category, preferred){
+    const opts = optionsByCategory[category] || [['pdf','PDF'],['txt','TXT'],['jpg','JPG'],['png','PNG'],['webp','WebP'],['mp3','MP3'],['wav','WAV'],['webm','WebM Video']];
+    targetFormat.innerHTML = opts.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');
+    targetFormat.value = preferred && opts.some(([value])=>value===preferred) ? preferred : opts[0][0];
+  }
+  function showOnlyCategory(category){
+    document.querySelectorAll('.category-section').forEach(sec=>{
+      sec.classList.toggle('hidden', !!category && sec.dataset.category !== category);
+    });
+  }
+  function suggestTarget(file){
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(activeCategory==='image') targetFormat.value = ext==='png'?'jpg':'png';
+    else if(activeCategory==='music') targetFormat.value = ext==='wav'?'mp3':'wav';
+    else if(activeCategory==='video') targetFormat.value = 'mp3';
+    else if(activeCategory==='document') targetFormat.value = (ext==='pdf'||ext==='docx')?'txt':'pdf';
+  }
+  function prettySize(bytes){return bytes<1024*1024 ? Math.round(bytes/1024)+' KB' : (bytes/1024/1024).toFixed(1)+' MB';}
+
+  const dropZone=document.getElementById('dropZone');
+  ['dragenter','dragover'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();dropZone.classList.remove('drag')}));
+  dropZone.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+
+  convertBtn.onclick = async()=>{
+    if(!selectedFile) return toast('Choose a file first.');
+    try{
+      resultBox.style.display='none'; document.getElementById('statsBox').style.display='none'; document.getElementById('queueBox').style.display='none';
+      convertBtn.disabled = true;
+      convertBtn.textContent = 'Converting...';
+      startProgress('Preparing conversion...', 'Please keep this page open while the file is converting.');
+      conversionStartTime = Date.now(); const target=targetFormat.value; const ext=selectedFile.name.split('.').pop().toLowerCase(); let blob, name;
+      if(selectedFile.type.startsWith('image/') || ['png','jpg','jpeg','webp','bmp','gif'].includes(ext)){
+        setProgress(18,'Reading image...','Converting image locally in your browser.');
+        ({blob,name}= await convertImage(selectedFile,target));
+      } else if(selectedFile.type.startsWith('audio/') || ['wav','mp3','ogg','m4a','aac','flac'].includes(ext)){
+        if(target==='webm') ({blob,name}= await audioToVideo(selectedFile));
+        else { setProgress(18,'Decoding audio...','Audio conversion can take longer for big files.'); ({blob,name}= await convertAudio(selectedFile,target)); }
+      } else if(selectedFile.type.startsWith('video/') || ['mp4','mov','webm','m4v','avi','mkv'].includes(ext)){
+        if(target==='mp3' || target==='wav') ({blob,name}= await videoToAudio(selectedFile,target));
+        else throw new Error('Pure browser mode can export video audio to MP3/WAV. Video-to-video formats like MOV/MP4 need a backend with FFmpeg.');
+      } else if(ext==='pdf' && target==='txt'){
+        setProgress(18,'Reading PDF...','Extracting selectable text from the PDF.'); const text = await pdfToText(selectedFile); blob = new Blob([text],{type:'text/plain'}); name = baseName(selectedFile.name)+'.txt';
+      } else if(ext==='txt' && target==='pdf'){
+        setProgress(35,'Creating PDF...','Building the PDF file.'); const text = await selectedFile.text(); blob = textToPdf(text, baseName(selectedFile.name)); name = baseName(selectedFile.name)+'.pdf';
+      } else if(ext==='docx' && (target==='txt' || target==='pdf')){
+        setProgress(22,'Reading Word document...','Extracting readable text from the DOCX file.'); const text = await docxToText(selectedFile); if(target==='txt'){blob=new Blob([text],{type:'text/plain'});name=baseName(selectedFile.name)+'.txt';} else {blob=textToPdf(text,baseName(selectedFile.name));name=baseName(selectedFile.name)+'.pdf';}
+      } else if((ext==='pdf'||ext==='docx'||ext==='txt') && target==='txt'){
+        const text = await selectedFile.text(); blob = new Blob([text],{type:'text/plain'}); name = baseName(selectedFile.name)+'.txt';
+      } else throw new Error('This conversion needs a backend server for accurate results. Try PDF to TXT, DOCX to TXT/PDF, TXT to PDF, or image conversions.');
+      finishProgress('Conversion complete');
+      if(document.getElementById('statsBox').style.display==='none') showStats(selectedFile, blob);
+      showDownload(blob,name,`${selectedFile.name} → ${name}`);
+    } catch(err){ failProgress(); statusEl.textContent='Could not convert: '+err.message; }
+    finally{ convertBtn.disabled = false; convertBtn.textContent = 'Convert'; }
+  };
+
+
+  function startProgress(label='Converting...', hint='Please keep this page open while the file is converting.'){
+    clearInterval(progressTimer);
+    progressWrap.style.display='block';
+    currentProgress = 0;
+    setProgress(4,label,hint,true);
+
+    // Browser APIs do not always give exact progress events for every conversion.
+    // This creates a stable estimated progress that only moves forward and never jumps backwards.
+    progressTimer=setInterval(()=>{
+      let next;
+      if(currentProgress < 25) next = currentProgress + 1.8;
+      else if(currentProgress < 55) next = currentProgress + 1.15;
+      else if(currentProgress < 78) next = currentProgress + 0.55;
+      else next = currentProgress + 0.18;
+      setProgress(Math.min(92, next), progressLabel.textContent, progressHint.textContent);
+    }, 350);
+  }
+  function setProgress(percent,label,hint,force=false){
+    const requested=Math.max(0,Math.min(100,Math.round(percent)));
+    const value = force ? requested : Math.max(currentProgress, requested);
+    currentProgress = value;
+    progressFill.style.width=value+'%';
+    progressPercent.textContent=value+'%';
+    if(label) progressLabel.textContent=label;
+    if(hint) progressHint.textContent=hint;
+  }
+  function finishProgress(label='Done'){
+    clearInterval(progressTimer);
+    setProgress(100,label,'Your file is ready to download.');
+  }
+  function failProgress(){
+    clearInterval(progressTimer);
+    progressLabel.textContent='Conversion failed';
+    progressHint.textContent='Try another file or another output format.';
+  }
+  function hideProgress(){
+    clearInterval(progressTimer);
+    progressWrap.style.display='none';
+    currentProgress = 0;
+    setProgress(0,'Preparing...','Please keep this page open while the file is converting.',true);
+  }
+
+  async function convertImage(file,target){
+    if(target==='pdf'){const dataUrl=await fileToDataURL(file); const { jsPDF }=window.jspdf; const pdf=new jsPDF({orientation:'p',unit:'pt',format:'a4'}); const img=await loadImg(dataUrl); const pageW=595.28,pageH=841.89,margin=36; const ratio=Math.min((pageW-margin*2)/img.width,(pageH-margin*2)/img.height); const w=img.width*ratio,h=img.height*ratio; pdf.addImage(dataUrl,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h); return {blob:pdf.output('blob'),name:baseName(file.name)+'.pdf'};}
+    const mime = target==='jpg'?'image/jpeg':target==='png'?'image/png':'image/webp'; const img=await loadImg(await fileToDataURL(file)); const canvas=document.createElement('canvas'); canvas.width=img.naturalWidth; canvas.height=img.naturalHeight; const ctx=canvas.getContext('2d'); if(target==='jpg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);} ctx.drawImage(img,0,0); const blob=await new Promise(res=>canvas.toBlob(res,mime,.92)); return {blob,name:baseName(file.name)+(target==='jpg'?'.jpg':'.'+target)};
+  }
+
+  let ffmpegInstance = null;
+  let conversionStartTime = 0;
+
+  async function ensureFFmpeg(){
+    if(!window.FFmpeg || !window.FFmpeg.createFFmpeg) throw new Error('FFmpeg engine could not load. Check your internet connection and refresh the page.');
+    if(ffmpegInstance && ffmpegInstance.isLoaded()) return ffmpegInstance;
+    const { createFFmpeg } = FFmpeg;
+    ffmpegInstance = createFFmpeg({
+      log:false,
+      mainName:'main',
+      corePath:'https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+      progress: ({ ratio }) => {
+        if(!ratio || ratio < 0) return;
+        const mapped = Math.min(98, Math.max(currentProgress, 12 + ratio * 84));
+        const elapsed = (Date.now() - conversionStartTime) / 1000;
+        const eta = ratio > .03 ? Math.max(0, Math.round((elapsed / ratio) - elapsed)) : null;
+        setProgress(mapped, 'Converting with FFmpeg...', eta === null ? 'Preparing accurate conversion progress...' : `Estimated remaining time: ${eta}s`);
+      }
+    });
+    setProgress(6,'Loading compatible FFmpeg engine...','Using the single-thread FFmpeg core, so it works without SharedArrayBuffer/security headers. First load can take a moment.');
+    try{
+      await ffmpegInstance.load();
+    }catch(err){
+      const msg = String(err && (err.message || err));
+      if(msg.includes('SharedArrayBuffer')){
+        throw new Error('This host/browser blocked the fast FFmpeg engine. This version uses the compatible single-thread core, so refresh and try again. If it still appears, your browser cached the old file; clear cache or rename the uploaded HTML file.');
+      }
+      throw err;
+    }
+    return ffmpegInstance;
+  }
+
+  function safeExt(file){ return (file.name.split('.').pop() || 'input').toLowerCase().replace(/[^a-z0-9]/g,''); }
+  function queueUpdate(file, target, state){
+    const box=document.getElementById('queueBox'), list=document.getElementById('queueList');
+    box.style.display='block';
+    list.innerHTML = `<div class="queue-item"><span>${file.name} → .${target}</span><strong>${state}</strong></div>`;
+  }
+  function showStats(input, outputBlob){
+    document.getElementById('statsBox').style.display='grid';
+    document.getElementById('statOriginal').textContent=prettySize(input.size);
+    document.getElementById('statOutput').textContent=prettySize(outputBlob.size);
+    document.getElementById('statTime').textContent=Math.max(1, Math.round((Date.now()-conversionStartTime)/1000))+'s';
+  }
+
+  async function convertAudio(file,target){
+    if(target==='webm') return audioToVideo(file);
+    if(!['mp3','wav','ogg'].includes(target)) throw new Error('Audio conversion supports MP3, WAV, OGG, and WebM video output.');
+    queueUpdate(file,target,'waiting');
+    return await ffmpegConvert(file,target,'audio');
+  }
+
+  async function videoToAudio(file,target){
+    if(!['mp3','wav','webm','gif'].includes(target)) throw new Error('Video conversion supports MP3, WAV, WebM, and GIF output in this browser version.');
+    queueUpdate(file,target,'waiting');
+    return await ffmpegConvert(file,target,'video');
+  }
+
+  async function audioToVideo(file){
+    queueUpdate(file,'webm','waiting');
+    return await ffmpegConvert(file,'webm','audioVideo');
+  }
+
+  async function ffmpegConvert(file,target,mode){
+    conversionStartTime = Date.now();
+    const ffmpeg = await ensureFFmpeg();
+    const { fetchFile } = FFmpeg;
+    const inputName = 'input.' + safeExt(file);
+    const outputName = 'easy-convert-output.' + target;
+    try{ try{ ffmpeg.FS('unlink', inputName); }catch(e){} try{ ffmpeg.FS('unlink', outputName); }catch(e){}
+      setProgress(10,'Reading file...','Sending the file into the local FFmpeg engine.');
+      queueUpdate(file,target,'converting');
+      ffmpeg.FS('writeFile', inputName, await fetchFile(file));
+      let args;
+      if(mode==='video' && target==='mp3') args=['-i',inputName,'-vn','-codec:a','libmp3lame','-b:a','192k',outputName];
+      else if(mode==='video' && target==='wav') args=['-i',inputName,'-vn','-acodec','pcm_s16le','-ar','44100',outputName];
+      else if(mode==='video' && target==='webm') args=['-i',inputName,'-c:v','libvpx-vp9','-b:v','1M','-c:a','libopus',outputName];
+      else if(mode==='video' && target==='gif') args=['-i',inputName,'-vf','fps=12,scale=640:-1:flags=lanczos',outputName];
+      else if(mode==='audio' && target==='mp3') args=['-i',inputName,'-vn','-codec:a','libmp3lame','-b:a','192k',outputName];
+      else if(mode==='audio' && target==='wav') args=['-i',inputName,'-vn','-acodec','pcm_s16le','-ar','44100',outputName];
+      else if(mode==='audio' && target==='ogg') args=['-i',inputName,'-vn','-codec:a','libvorbis','-q:a','5',outputName];
+      else if(mode==='audioVideo' && target==='webm') args=['-f','lavfi','-i','color=c=0x1167e8:s=1280x720:r=30','-i',inputName,'-shortest','-c:v','libvpx-vp9','-b:v','900k','-c:a','libopus',outputName];
+      else throw new Error('This conversion type is not available yet.');
+      await ffmpeg.run(...args);
+      setProgress(98,'Finishing file...','Preparing your download.');
+      const data = ffmpeg.FS('readFile', outputName);
+      const mime = target==='mp3'?'audio/mpeg':target==='wav'?'audio/wav':target==='ogg'?'audio/ogg':target==='gif'?'image/gif':'video/webm';
+      const blob = new Blob([data.buffer], {type:mime});
+      queueUpdate(file,target,'done');
+      showStats(file, blob);
+      return {blob, name:baseName(file.name)+'.'+target};
+    } finally { try{ ffmpeg.FS('unlink', inputName); }catch(e){} try{ ffmpeg.FS('unlink', outputName); }catch(e){} }
+  }
+
+  async function decodeAudioFile(file){
+    const arrayBuffer = await file.arrayBuffer();
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContext) throw new Error('Your browser does not support audio decoding.');
+    const ctx = new AudioContext();
+    try { return await ctx.decodeAudioData(arrayBuffer.slice(0)); }
+    catch(e){ throw new Error('This audio format is not supported by your browser. Try FFmpeg mode with MP3/WAV.'); }
+    finally { if(ctx.close) ctx.close(); }
+  }
+  function audioBufferToWav(buffer){
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const samples = interleaveAudio(buffer);
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const out = new ArrayBuffer(44 + samples.length * bytesPerSample);
+    const view = new DataView(out);
+    writeString(view,0,'RIFF'); view.setUint32(4,36 + samples.length * bytesPerSample,true); writeString(view,8,'WAVE');
+    writeString(view,12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,numChannels,true);
+    view.setUint32(24,sampleRate,true); view.setUint32(28,sampleRate*blockAlign,true); view.setUint16(32,blockAlign,true); view.setUint16(34,16,true);
+    writeString(view,36,'data'); view.setUint32(40,samples.length * bytesPerSample,true);
+    floatTo16BitPCM(view,44,samples); return out;
+  }
+  function interleaveAudio(buffer){
+    const channels=[]; for(let ch=0; ch<buffer.numberOfChannels; ch++) channels.push(buffer.getChannelData(ch));
+    const length = buffer.length * buffer.numberOfChannels; const result = new Float32Array(length); let index=0;
+    for(let i=0;i<buffer.length;i++){ for(let ch=0;ch<buffer.numberOfChannels;ch++){ result[index++] = channels[ch][i]; } }
+    return result;
+  }
+  function floatTo16BitPCM(view, offset, input){
+    for(let i=0;i<input.length;i++,offset+=2){ const s=Math.max(-1,Math.min(1,input[i])); view.setInt16(offset, s<0?s*0x8000:s*0x7FFF, true); }
+  }
+  function writeString(view, offset, string){ for(let i=0;i<string.length;i++) view.setUint8(offset+i,string.charCodeAt(i)); }
+
+  async function pdfToText(file){const buf=await file.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data:buf}).promise; let out=''; for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i); const content=await page.getTextContent(); out += content.items.map(x=>x.str).join(' ')+'\n\n';} return out.trim() || 'No selectable text found. This may be a scanned PDF.';}
+  async function docxToText(file){const buf=await file.arrayBuffer(); const result=await mammoth.extractRawText({arrayBuffer:buf}); return result.value.trim() || 'No readable text found in this DOCX file.';}
+  function textToPdf(text,title){const { jsPDF }=window.jspdf; const pdf=new jsPDF(); pdf.setFont('helvetica','bold'); pdf.setFontSize(16); pdf.text(title,14,18); pdf.setFont('helvetica','normal'); pdf.setFontSize(11); const lines=pdf.splitTextToSize(text,180); let y=30; lines.forEach(line=>{if(y>280){pdf.addPage();y=18;} pdf.text(line,14,y); y+=7;}); return pdf.output('blob');}
+  function fileToDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+  function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+  function baseName(name){return name.replace(/\.[^.]+$/,'');}
+  function showDownload(blob,name,label){const url=URL.createObjectURL(blob); resultBox.innerHTML=`✅ Converted successfully:<br><a href="${url}" download="${name}">Download ${name}</a>`; resultBox.style.display='block'; statusEl.textContent=label;}
+  function toast(msg){const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200);}
+  updateTargetOptions(null);
+
+</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
